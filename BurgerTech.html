@@ -1,0 +1,81 @@
+<!DOCTYPE HTML>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <title>BurgerTech</title>
+</head>
+
+<body>
+    <form id="orderForm">
+        <input type="text" id="foodName" placeholder="Tên món ăn" required>
+        <input type="number" id="foodPrice" placeholder="Giá tiền" required>
+        <button type="submit">Thêm vào giỏ</button>
+    </form>
+
+    <div id="cartArea">
+        <ul id="cartList"></ul>
+        <h3>Tổng tiền: <span id="totalPrice">0</span> VNĐ</h3>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("orderForm");
+            const foodName = document.getElementById("foodName");
+            const foodPrice = document.getElementById("foodPrice");
+
+            const cartList = document.getElementById("cartList");
+            const totalPriceEl = document.getElementById("totalPrice");
+
+            let total = 0;
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const name = foodName.value.trim();
+                const price = Number(foodPrice.value);
+
+                if (!name || price <= 0) return;
+
+                const li = document.createElement("li");
+                li.innerHTML = `
+            <span>${name}</span> - ${price} VNĐ
+            <button class="deleteBtn">Xóa</button>
+        `;
+
+                li.dataset.price = price;
+
+                cartList.appendChild(li);
+
+                total += price;
+                totalPriceEl.textContent = total;
+
+                form.reset();
+            });
+
+            cartList.addEventListener("click", function (e) {
+                if (e.target.classList.contains("deleteBtn")) {
+                    const li = e.target.closest("li");
+                    total -= Number(li.dataset.price);
+                    totalPriceEl.textContent = total;
+                    li.remove();
+                }
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    alert("Thanh toán: " + total + " VNĐ");
+                }
+
+                if (e.key === "Escape") {
+                    cartList.innerHTML = "";
+                    total = 0;
+                    totalPriceEl.textContent = 0;
+                }
+            });
+
+        });
+    </script>
+</body>
+
+</html>
